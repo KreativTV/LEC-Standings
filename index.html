@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>LEC Standings & Predictor</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="main-layout">
+    <div class="matches-container">
+        <div class="matches-header">
+            <h1 id="scenarioCounter">SZENARIEN: 0</h1>
+        </div>
+        <div id="daysList" class="days-wrapper"></div>
+    </div>
+    <div class="table-container">
+        <button id="resetBtn" onclick="resetSimulatedMatches()">Reset</button>
+        <h1>LEC STANDINGS</h1>
+        <table id="standingsTable">
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Team</th>
+                <th>W - L</th>
+                <th>H2H Wins</th>
+                <th>SoV</th>
+                <th>Playoffs</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const PLAYOFF_SPOTS = 8;
+    const TEAMS = ["FNC", "G2", "GX", "KC", "KCB", "LR", "MKOI", "NAVI", "SHFT", "SK", "TH", "VIT"];
+
+    const MATCHES = [
+        {teamA: "LR", teamB: "FNC", winner: "FNC"},
+        {teamA: "SHFT", teamB: "GX", winner: "GX"},
+        {teamA: "TH", teamB: "NAVI", winner: "NAVI"},
+        {teamA: "VIT", teamB: "SK", winner: "VIT"},
+        {teamA: "KCB", teamB: "KC", winner: "KC"},
+        {teamA: "MKOI", teamB: "G2", winner: "MKOI"},
+        {teamA: "TH", teamB: "SHFT", winner: "SHFT"},
+        {teamA: "LR", teamB: "KCB", winner: "KCB"},
+        {teamA: "VIT", teamB: "NAVI", winner: "NAVI"},
+        {teamA: "SK", teamB: "FNC", winner: "SK"},
+        {teamA: "G2", teamB: "GX", winner: "GX"},
+        {teamA: "MKOI", teamB: "KC", winner: "MKOI"},
+        {teamA: "NAVI", teamB: "FNC", winner: "FNC"},
+        {teamA: "VIT", teamB: "KCB", winner: "VIT"},
+        {teamA: "TH", teamB: "GX", winner: "TH"},
+        {teamA: "SHFT", teamB: "MKOI", winner: "SHFT"},
+        {teamA: "LR", teamB: "KC", winner: "KC"},
+        {teamA: "SK", teamB: "G2", winner: "G2"},
+        {teamA: "LR", teamB: "GX", winner: "GX"},
+        {teamA: "NAVI", teamB: "KCB", winner: "NAVI"},
+        {teamA: "VIT", teamB: "TH", winner: "TH"},
+        {teamA: "SHFT", teamB: "G2", winner: "G2"},
+        {teamA: "SK", teamB: "KC", winner: "KC"},
+        {teamA: "MKOI", teamB: "FNC", winner: "MKOI"},
+        {teamA: "VIT", teamB: "SHFT", winner: "VIT"},
+        {teamA: "SK", teamB: "NAVI", winner: "NAVI"},
+        {teamA: "TH", teamB: "LR", winner: "LR"},
+        {teamA: "MKOI", teamB: "KCB", winner: "MKOI"},
+        {teamA: "FNC", teamB: "GX", winner: "FNC"},
+        {teamA: "KC", teamB: "G2", winner: "KC"},
+        {teamA: "SK", teamB: "KCB", winner: "SK"},
+        {teamA: "SHFT", teamB: "LR", winner: "LR"},
+        {teamA: "VIT", teamB: "FNC", winner: "FNC"},
+        {teamA: "TH", teamB: "G2", winner: "G2"},
+        {teamA: "NAVI", teamB: "KC", winner: "KC"},
+        {teamA: "MKOI", teamB: "GX", winner: "GX"},
+        {teamA: "TH", teamB: "SK", winner: "SK"},
+        {teamA: "NAVI", teamB: "GX", winner: "GX"},
+        {teamA: "SHFT", teamB: "FNC", winner: "SHFT"},
+        {teamA: "KCB", teamB: "G2", winner: "G2"},
+        {teamA: "VIT", teamB: "KC", winner: "VIT"},
+        {teamA: "MKOI", teamB: "LR", winner: "LR"},
+        {teamA: "SHFT", teamB: "NAVI", winner: "NAVI"},
+        {teamA: "TH", teamB: "KCB", winner: "TH"},
+        {teamA: "VIT", teamB: "GX", winner: "VIT"},
+        {teamA: "SK", teamB: "MKOI", winner: "MKOI"},
+        {teamA: "KC", teamB: "FNC", winner: "KC"},
+        {teamA: "LR", teamB: "G2", winner: "LR"},
+        {teamA: "KCB", teamB: "FNC", winner: "FNC"},
+        {teamA: "SK", teamB: "GX", winner: "GX"},
+        {teamA: "NAVI", teamB: "LR", winner: "NAVI"},
+        {teamA: "VIT", teamB: "G2", winner: "G2"},
+        {teamA: "TH", teamB: "MKOI", winner: "TH"},
+        {teamA: "SHFT", teamB: "KC", winner: "KC"},
+        {teamA: "TH", teamB: "FNC", winner: "TH"},
+        {teamA: "SHFT", teamB: "KCB", winner: "SHFT"},
+        {teamA: "SK", teamB: "LR", winner: "LR"},
+        {teamA: "NAVI", teamB: "G2", winner: "NAVI"},
+        {teamA: "VIT", teamB: "MKOI", winner: "VIT"},
+        {teamA: "KC", teamB: "GX", winner: "KC"},
+        {teamA: "VIT", teamB: "LR", winner: null},
+        {teamA: "KCB", teamB: "GX", winner: null},
+        {teamA: "SK", teamB: "SHFT", winner: null},
+        {teamA: "NAVI", teamB: "MKOI", winner: null},
+        {teamA: "TH", teamB: "KC", winner: null},
+        {teamA: "FNC", teamB: "G2", winner: null}
+    ];
+
+    MATCHES.forEach(m => m.isFixed = m.winner !== null);
+
+    function runBruteForce() {
+        const pendingMatches = MATCHES.filter(m => m.winner === null);
+        const numPending = pendingMatches.length;
+        const numScenarios = Math.pow(2, numPending);
+
+        let reachPlayoffs = {};
+        TEAMS.forEach(t => reachPlayoffs[t] = 0);
+
+        for (let i = 0; i < numScenarios; i++) {
+            let simStats = {};
+            TEAMS.forEach(t => simStats[t] = { name: t, wins: 0, defeated: [] });
+
+            MATCHES.forEach((m) => {
+                let w;
+                if (m.winner !== null) {
+                    w = m.winner;
+                } else {
+                    const bitIndex = pendingMatches.indexOf(m);
+                    w = (i & (1 << bitIndex)) ? m.teamA : m.teamB;
+                }
+                simStats[w].wins++;
+                simStats[w].defeated.push(w === m.teamA ? m.teamB : m.teamA);
+            });
+
+            let sortedSim = Object.values(simStats).sort((a, b) => {
+                if (b.wins !== a.wins) return b.wins - a.wins;
+
+                const tiedNames = Object.values(simStats)
+                    .filter(t => t.wins === a.wins)
+                    .map(t => t.name);
+
+                if (tiedNames.length > 1) {
+                    const getGroupWins = (name, opponents) => {
+                        return MATCHES.filter(m => {
+                            let currentWinner = m.winner;
+                            if (currentWinner === null) {
+                                const bitIdx = pendingMatches.indexOf(m);
+                                currentWinner = (i & (1 << bitIdx)) ? m.teamA : m.teamB;
+                            }
+                            const opp = (m.teamA === name) ? m.teamB : m.teamA;
+                            return currentWinner === name && opponents.includes(opp);
+                        }).length;
+                    };
+
+                    const gWinsA = getGroupWins(a.name, tiedNames);
+                    const gWinsB = getGroupWins(b.name, tiedNames);
+
+                    if (gWinsB !== gWinsA) return gWinsB - gWinsA;
+
+                    const m = MATCHES.find(match =>
+                        (match.teamA === a.name && match.teamB === b.name) ||
+                        (match.teamA === b.name && match.teamB === a.name)
+                    );
+                    let w = m.winner;
+                    if (w === null) {
+                        const bitIdx = pendingMatches.indexOf(m);
+                        w = (i & (1 << bitIdx)) ? m.teamA : m.teamB;
+                    }
+                    if (w === a.name) return -1;
+                    if (w === b.name) return 1;
+                }
+
+                const getSoV = (teamObj) => teamObj.defeated.reduce((sum, opp) => sum + simStats[opp].wins, 0);
+                return getSoV(b) - getSoV(a);
+            });
+
+            for (let r = 0; r < PLAYOFF_SPOTS; r++) {
+                reachPlayoffs[sortedSim[r].name]++;
+            }
+        }
+
+        let finalProbs = {};
+        TEAMS.forEach(t => {
+            finalProbs[t] = (reachPlayoffs[t] / numScenarios) * 100;
+        });
+        return finalProbs;
+    }
+
+    function generateStandings() {
+        const simResults = runBruteForce();
+        let stats = {};
+        TEAMS.forEach(t => stats[t] = { name: t, wins: 0, losses: 0, defeated: [], h2h: [] });
+
+        MATCHES.forEach(m => {
+            if (m.winner) {
+                stats[m.winner].wins++;
+                let loser = m.winner === m.teamA ? m.teamB : m.teamA;
+                stats[loser].losses++;
+                stats[m.winner].defeated.push(loser);
+            }
+        });
+
+        TEAMS.forEach(a => TEAMS.forEach(b => {
+            if (a !== b && stats[a].wins === stats[b].wins) {
+                if (MATCHES.some(m => ((m.teamA === a && m.teamB === b) || (m.teamA === b && m.teamB === a)) && m.winner === a)) {
+                    stats[a].h2h.push(b);
+                }
+            }
+        }));
+
+        let sorted = Object.values(stats).sort((a, b) => {
+            const probA = simResults[a.name];
+            const probB = simResults[b.name];
+
+            const isSafeA = probA >= 100;
+            const isSafeB = probB >= 100;
+            if (isSafeA && !isSafeB) return -1;
+            if (!isSafeA && isSafeB) return 1;
+
+            const isOutA = probA <= 0;
+            const isOutB = probB <= 0;
+            if (isOutA && !isOutB) return 1;
+            if (!isOutA && isOutB) return -1;
+
+            if (b.wins !== a.wins) return b.wins - a.wins;
+
+            const tiedTeams = Object.values(stats)
+                .filter(t => t.wins === a.wins)
+                .map(t => t.name);
+
+            if (tiedTeams.length > 2) {
+                const getGroupWins = (teamName) => {
+                    return MATCHES.filter(m => {
+                        const opponent = (m.teamA === teamName) ? m.teamB : m.teamA;
+                        return m.winner === teamName && tiedTeams.includes(opponent);
+                    }).length;
+                };
+
+                const groupWinsA = getGroupWins(a.name);
+                const groupWinsB = getGroupWins(b.name);
+
+                if (groupWinsB !== groupWinsA) return groupWinsB - groupWinsA;
+
+                const directMatch = MATCHES.find(m =>
+                    (m.teamA === a.name && m.teamB === b.name) ||
+                    (m.teamA === b.name && m.teamB === a.name)
+                );
+
+                if (directMatch && directMatch.winner) {
+                    if (directMatch.winner === a.name) return -1;
+                    if (directMatch.winner === b.name) return 1;
+                }
+            } else {
+                const directMatch = MATCHES.find(m =>
+                    (m.teamA === a.name && m.teamB === b.name) ||
+                    (m.teamA === b.name && m.teamB === a.name)
+                );
+                if (directMatch && directMatch.winner) {
+                    return directMatch.winner === a.name ? -1 : 1;
+                }
+            }
+
+            const sovA = a.defeated.reduce((sum, opp) => sum + (stats[opp]?.wins || 0), 0);
+            const sovB = b.defeated.reduce((sum, opp) => sum + (stats[opp]?.wins || 0), 0);
+
+            return sovB - sovA;
+        });
+        const pendingCount = MATCHES.filter(m => m.winner === null).length;
+        const scenarioCount = Math.pow(2, pendingCount);
+
+        document.getElementById("scenarioCounter").innerText =
+            `SZENARIEN: ${scenarioCount.toLocaleString()}`;
+
+        const tbody = document.querySelector("#standingsTable tbody");
+        tbody.innerHTML = "";
+        sorted.forEach((t, i) => {
+            const prob = simResults[t.name];
+            const status = prob >= 99.9 ? "status-qualified" : (prob <= 0.1 ? "status-eliminated" : "");
+            const sov = t.defeated.reduce((sum, opp) => sum + stats[opp].wins, 0);
+
+            tbody.innerHTML += `<tr class="${status}">
+                <td>${i + 1}</td>
+                <td class="team-name">${t.name}</td>
+                <td>${t.wins} - ${t.losses}</td>
+                <td class="h2h-cell">${t.h2h.join(", ") || "-"}</td>
+                <td>${sov}</td>
+                <td class="prob-cell">${prob.toFixed(2)}%</td>
+            </tr>`;
+        });
+
+        const daysList = document.querySelector("#daysList");
+        daysList.innerHTML = "";
+        MATCHES.forEach((m, i) => {
+            if (i % 6 === 0) daysList.innerHTML += `<h2>Gameday ${Math.floor(i / 6) + 1}</h2>`;
+            const row = document.createElement("div");
+            row.className = `match-row ${m.isFixed ? 'fixed' : 'simulated'}`;
+            row.innerHTML = `
+                <span class="team ${m.winner === m.teamA ? 'winner' : (m.winner ? 'loser' : 'pending')}" onclick="handleClick(${i}, '${m.teamA}')">${m.teamA}</span>
+                <span class="vs">vs</span>
+                <span class="team ${m.winner === m.teamB ? 'winner' : (m.winner ? 'loser' : 'pending')}" onclick="handleClick(${i}, '${m.teamB}')">${m.teamB}</span>`;
+            daysList.appendChild(row);
+        });
+
+        const first = document.querySelector(".match-row:not(:has(.winner))");
+        if (first) setTimeout(() => first.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+    }
+
+    function handleClick(i, team) {
+        if (MATCHES[i].isFixed) return;
+        MATCHES[i].winner = MATCHES[i].winner === team ? null : team;
+        generateStandings();
+    }
+
+    function resetSimulatedMatches() {
+        MATCHES.forEach(m => {
+            if (!m.isFixed) {
+                m.winner = null;
+            }
+        });
+        generateStandings();
+    }
+
+    window.onload = generateStandings;
+</script>
+</body>
+</html>

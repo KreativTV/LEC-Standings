@@ -1,0 +1,161 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #0d0d0f;
+    color: #f0f0f0;
+    display: flex;
+    justify-content: center;
+    padding: 50px 20px;
+    margin: 0;
+}
+
+h1 {
+    text-align: center;
+    color: #00d4ff;
+    letter-spacing: 2px;
+    justify-content: center;
+}
+
+.main-layout {
+    display: flex;
+    align-items: stretch;
+    gap: 40px;
+    width: 95%;
+    max-width: 1200px;
+}
+
+.table-container {
+    flex: 0.7;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.matches-container {
+    flex: 0.4;
+    display: flex;
+    flex-direction: column;
+    max-height: 85vh;
+}
+
+.matches-header {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#resetBtn {
+    position: absolute;
+    left: 0;
+    top: 35px;
+    background: rgba(255, 77, 77, 0.1);
+    border: 1px solid #ff4d4d;
+    color: #ff4d4d;
+    padding: 3px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.7rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    transition: all 0.2s ease;
+}
+
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background-color: #16161a;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+}
+
+th {
+    background-color: #23232b;
+    color: #00d4ff;
+    padding: 20px 15px;
+    text-align: left;
+    text-transform: uppercase;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    border-bottom: 1px solid #333;
+}
+
+td {
+    padding: 14px 15px;
+    border-bottom: 1px solid #23232b;
+    white-space: nowrap;
+}
+
+tr:last-child td { border-bottom: none; }
+tr:hover { background-color: #1e1e24; }
+
+th:nth-child(3), td:nth-child(3) { min-width: 85px; text-align: center; font-family: monospace; }
+th:nth-child(4), td:nth-child(4) { width: 250px; min-width: 250px; max-width: 250px; overflow: hidden; text-overflow: ellipsis; }
+th:nth-child(5), td:nth-child(5) { min-width: 50px; text-align: center; font-family: monospace; }
+.prob-cell { font-weight: bold; color: #ffd700; text-align: right; }
+
+tr.status-qualified { background: linear-gradient(90deg, rgba(46, 204, 113, 0.1) 0%, transparent 100%) !important; }
+tr.status-qualified td:first-child { border-left: 4px solid #2ecc71; color: #2ecc71; font-weight: bold; }
+tr.status-eliminated { background: linear-gradient(90deg, rgba(241, 44, 0, 0.1) 0%, transparent 100%) !important; opacity: 0.5; }
+tr.status-eliminated td:first-child { border-left: 4px solid #f12c00; }
+
+.days-wrapper {
+    background: #16161a;
+    padding: 15px;
+    border-radius: 10px;
+    overflow-y: auto;
+    flex-grow: 1;
+    height: 0;
+}
+
+.match-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 15px;
+    background: #1e1e24;
+    margin-bottom: 5px;
+    border-radius: 5px;
+    font-size: 0.9rem;
+}
+
+.team { flex: 1; padding: 4px 8px; border-radius: 4px; transition: 0.2s; }
+.team:first-child { text-align: right; padding-right: 15px; }
+.team:last-child { text-align: left; padding-left: 15px; }
+
+.match-row.fixed .team.winner {
+    color: #2ecc71;
+    font-weight: bold;
+    background: transparent;
+}
+
+.match-row.fixed .team.loser {
+    color: #c64b3a;
+    opacity: 0.7;
+    background: transparent;
+}
+
+.match-row.simulated .team { cursor: pointer; }
+.match-row.simulated .team.winner {
+    background-color: #1b5e20;
+    color: #ffffff;
+    font-weight: bold;
+}
+
+.match-row.simulated .team.loser {
+    background-color: #c64b3a;
+    color: #ffffff;
+}
+
+.match-row.simulated .team.pending:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #00d4ff;
+}
+
+.vs { color: #555; font-size: 0.7rem; font-weight: bold; width: 30px; text-align: center; }
+
+h2 { font-size: 1rem; color: #00d4ff; margin: 20px 0 10px 0; border-bottom: 1px solid #333; padding-bottom: 5px; text-transform: uppercase; }
+
+.days-wrapper::-webkit-scrollbar { width: 6px; }
+.days-wrapper::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
